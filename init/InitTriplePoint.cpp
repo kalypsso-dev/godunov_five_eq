@@ -299,14 +299,6 @@ InitTriplePoint<dim, device_t>::apply(SolverGodunovFiveEq<dim, device_t> & solve
       auto flags_d = solver.amr_mgr().get_amr_flags_on_device();
 
       //
-      // 3. apply AMR cycle on device :
-      //
-      // - refine + coarsen + 2:1 balance
-      // - rebuild mesh
-      //
-      solver.amr_mgr().rebuild_from_context();
-
-      //
       // 2. compute refine/coarsen flags
       //
       InitTriplePointRefineFunctor<dim, device_t>::apply(solver.U(),
@@ -319,6 +311,13 @@ InitTriplePoint<dim, device_t>::apply(SolverGodunovFiveEq<dim, device_t> & solve
       // amr context will adapt mesh on CPU, so we need flags on host up to date
       Kokkos::deep_copy(flags_h, flags_d);
 
+      //
+      // 3. apply AMR cycle on device :
+      //
+      // - refine + coarsen + 2:1 balance
+      // - rebuild mesh
+      //
+      solver.amr_mgr().rebuild_from_context();
 
       // 4. resize Udata
       // now we know the size of the mesh, we can allocate memory for
