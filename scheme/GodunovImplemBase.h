@@ -86,6 +86,8 @@ public:
     , m_eos(config_map)
     , m_thinc_params(config_map)
     , m_sifd(par_env, config_map, amr_mgr)
+    , m_mesh_ghost_exchanger_use_maked_data(
+        config_map.getBool("amr", "mesh_ghost_exchanger_use_maked_data", false))
   {}
 
   virtual ~GodunovImplemBase() = default;
@@ -105,6 +107,22 @@ public:
   //! Perform actual time integration.
   virtual void
   do_time_step(DataArrayBlock_t const & U, DataArrayBlock_t const & U2, real_t t, real_t dt) = 0;
+
+  void
+  mpi_exchange([[maybe_unused]] DataArrayBlock_t const & data, size_t mask_id)
+  {
+
+    // This fence ensure that buffer data is ready (ie. kernel has finished) before MPI exchange
+    // actually starts. Note that without this fence, mesh_ghosts_echanger may start too early to
+    // send data.
+    Kokkos::fence();
+
+#ifdef KALYPSSO_CORE_USE_MPI
+    KALYPSSO_PROFILING_REGION_DEVICE(m_profiling_mgr, NUM_SCHEME_MPI_EXCHANGE);
+    this->m_amr_mgr.get_mesh_ghosts_exchanger_masked_data().exchange(data, mask_id);
+#endif // KALYPSSO_CORE_USE_MPI
+
+  } // mpi_exchange
 
   // =====================================================================
   // =====================================================================
@@ -194,6 +212,9 @@ public:
   //! Smooth Interface Function (SMI) for THINC and surface tension support (optional).
   //! SMI activated when "smooth_interface_function"/"enabled" is true in input parameter file.
   SmoothInterfaceFunctionData<dim, device_t> m_sifd;
+
+  //! MPI exchange type
+  bool m_mesh_ghost_exchanger_use_maked_data;
 
 }; // class GodunovImplemBase
 

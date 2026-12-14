@@ -158,6 +158,7 @@ private:
   //! \note the suffix _mg is meant to tell the developer that this array "lives" on
   //! mirror (m) and ghosts(g)
   //! ghostwidth of 2
+  //! \note only useful when m_mesh_ghost_exchange_use_masked_data is false
   DataArrayGhostedBlock_t m_Q_ghosted_mg;
 
   //! slopes along X dir - ghosted block array of octant's block data - owned + ghosts
@@ -198,18 +199,25 @@ private:
 
   //! compute limited slopes in owned and ghosts quadrants
   void
-  compute_limited_slopes_in_owned_and_ghosts();
+  compute_limited_slopes();
 
-  //! Compute hydro fluxes in all (owned and ghosts) quandrants.
+  //! Compute hydro fluxes.
   void
-  compute_fluxes_and_store_in_owned_and_ghosts(real_t dt, int direction);
+  compute_fluxes_and_store(real_t dt, int direction);
+
+  //! Compute fluxes and update along a direction
+  void
+  compute_fluxes_and_update(DataArrayBlock_t const & U,
+                            DataArrayBlock_t const & U2,
+                            real_t                   dt,
+                            int                      direction);
 
   //! Update conservative variable in owned quadrants.
   void
-  read_fluxes_and_update_in_owned(DataArrayBlock_t const & u_in,
-                                  DataArrayBlock_t const & u_out,
-                                  real_t                   dt,
-                                  int                      direction);
+  read_fluxes_and_update(DataArrayBlock_t const & u_in,
+                         DataArrayBlock_t const & u_out,
+                         real_t                   dt,
+                         int                      direction);
 
 }; // class GodunovImplemV0
 
