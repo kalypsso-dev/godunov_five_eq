@@ -86,8 +86,8 @@ public:
     , m_eos(config_map)
     , m_thinc_params(config_map)
     , m_sifd(par_env, config_map, amr_mgr)
-    , m_mesh_ghost_exchanger_use_maked_data(
-        config_map.getBool("amr", "mesh_ghost_exchanger_use_maked_data", false))
+    , m_mesh_ghost_exchanger_use_masked_data(
+        config_map.getBool("amr", "mesh_ghost_exchanger_use_masked_data", false))
   {}
 
   virtual ~GodunovImplemBase() = default;
@@ -214,7 +214,7 @@ public:
   SmoothInterfaceFunctionData<dim, device_t> m_sifd;
 
   //! MPI exchange type
-  bool m_mesh_ghost_exchanger_use_maked_data;
+  bool m_mesh_ghost_exchanger_use_masked_data;
 
 }; // class GodunovImplemBase
 

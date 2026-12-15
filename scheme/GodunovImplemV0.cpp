@@ -44,7 +44,7 @@ GodunovImplemV0<dim, device_t>::resize_auxiliary_data()
 
   // note: m_Q_ghosted_mg is sized with the number of mirror + number of ghost quadrants,
   // because ghost quadrant will be populated with MeshGhostsExchanger
-  if (!this->m_mesh_ghost_exchanger_use_maked_data)
+  if (!this->m_mesh_ghost_exchanger_use_masked_data)
   {
     m_Q_ghosted_mg.resize(num_mirrors + num_ghosts);
   }
@@ -71,7 +71,7 @@ GodunovImplemV0<dim, device_t>::total_mem_size_in_bytes()
 {
   uint64_t total = 0;
   total += m_Q_ghosted.allocated_size_in_bytes();
-  if (!this->m_mesh_ghost_exchanger_use_maked_data)
+  if (!this->m_mesh_ghost_exchanger_use_masked_data)
   {
     total += m_Q_ghosted_mg.allocated_size_in_bytes();
   }
@@ -109,7 +109,7 @@ GodunovImplemV0<dim, device_t>::do_time_step(DataArrayBlock_t const & U,
   // start main computation
   KALYPSSO_PROFILING_REGION_DEVICE(this->m_profiling_mgr, NUM_SCHEME);
 
-  if (!this->m_mesh_ghost_exchanger_use_maked_data)
+  if (!this->m_mesh_ghost_exchanger_use_masked_data)
   {
     // convert conservative variable into primitives ones m_U ==> m_Q_ghosted_mg
     // also perform a half time step gravity predictor
@@ -252,7 +252,7 @@ GodunovImplemV0<dim, device_t>::convert_to_primitives(DataArrayBlock_t const & U
     this->m_hydro_settings,
     this->m_eos);
 
-  if (!this->m_mesh_ghost_exchanger_use_maked_data)
+  if (!this->m_mesh_ghost_exchanger_use_masked_data)
   {
     //
     // step 2: copy primitives variables in ghost
@@ -289,7 +289,7 @@ GodunovImplemV0<dim, device_t>::compute_limited_slopes()
   const auto num_quadrants_owned = this->m_amr_mgr.get_nb_owned();
   const auto num_quadrants_ghost = this->m_amr_mgr.get_nb_ghosts();
 
-  const auto num_quadrants_to_process = this->m_mesh_ghost_exchanger_use_maked_data
+  const auto num_quadrants_to_process = this->m_mesh_ghost_exchanger_use_masked_data
                                           ? num_quadrants_owned
                                           : num_quadrants_owned + num_quadrants_ghost;
 
@@ -315,7 +315,7 @@ GodunovImplemV0<dim, device_t>::compute_fluxes_and_store(real_t dt, int directio
   const auto num_quadrants_owned = this->m_amr_mgr.get_nb_owned();
   const auto num_quadrants_ghost = this->m_amr_mgr.get_nb_ghosts();
 
-  const auto num_quadrants_to_process = this->m_mesh_ghost_exchanger_use_maked_data
+  const auto num_quadrants_to_process = this->m_mesh_ghost_exchanger_use_masked_data
                                           ? num_quadrants_owned
                                           : num_quadrants_owned + num_quadrants_ghost;
 
@@ -374,7 +374,7 @@ GodunovImplemV0<dim, device_t>::compute_fluxes_and_update(DataArrayBlock_t const
 {
 
   this->compute_fluxes_and_store(dt, direction);
-  if (this->m_mesh_ghost_exchanger_use_maked_data)
+  if (this->m_mesh_ghost_exchanger_use_masked_data)
   {
     this->mpi_exchange(m_Fluxes, static_cast<size_t>(direction + 1));
   }
