@@ -87,7 +87,7 @@ public:
     , m_thinc_params(config_map)
     , m_sifd(par_env, config_map, amr_mgr)
     , m_mesh_ghost_exchanger_use_masked_data(
-        config_map.getBool("amr", "mesh_ghost_exchanger_use_masked_data", false))
+        config_map.getBool("amr", "mesh_ghost_exchanger_use_masked_data", true))
   {}
 
   virtual ~GodunovImplemBase() = default;
